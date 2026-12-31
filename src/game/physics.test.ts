@@ -1,5 +1,13 @@
 import { expect, it } from "vitest";
-import { Game, platforms, step, supports, hurdles, giftZ } from "./physics";
+import {
+  Game,
+  platforms,
+  step,
+  supports,
+  hurdles,
+  giftZ,
+  lava,
+} from "./physics";
 function start() {
   const g = new Game();
   g.enter("playing");
@@ -19,7 +27,7 @@ it("walks to the first edge and jumps the first gap", () => {
   expect(g.floor).toBe(1);
 });
 it("does not catch invisible star corners", () =>
-  expect(supports(platforms[7], 0, -31)).toBe(false));
+  expect(supports(platforms[12], -2.6, -32.1)).toBe(false));
 it("allows late jumps, prevents double jumps, and buffers before landing", () => {
   const g = start();
   g.z = -2.99;
@@ -51,15 +59,19 @@ it("crosses all islands with continuous movement, recovers checkpoints and repla
       dz = p.z - g.z,
       len = Math.hypot(dx, dz);
     g.stick = { x: dx / len, z: dz / len };
-    const walk = Math.max(0, (len - 4.12) / 4.8);
+    const takeoff = platforms[i - 1];
+    const runup = (dx === 0 ? takeoff.d : takeoff.w) / 2 - 0.25;
+    const walk = Math.min(runup, Math.max(0, len - 4.12)) / 4.8;
     run(g, walk);
+    expect(g.floor).toBe(i - 1);
     g.jump();
     run(g, len / 4.8 - walk);
     g.clear();
-    run(g, 0.12);
+    run(g, 0.26);
     expect(g.floor, "target " + i).toBe(i);
+    expect(g.y).toBe(p.y);
   }
-  expect(g.stage).toBe(3);
+  expect(g.stage).toBe(2);
   expect(g.phase).toBe("cinematic");
   run(g, 14);
   expect(g.phase).toBe("cinematic");
@@ -117,4 +129,26 @@ it("requires proximity to open the cafe ticket and freezes movement inside it", 
   expect(g.x).toBe(x);
   g.enter("finished");
   expect(g.gift).toBe("ticket");
+});
+
+it("resets on the lava surface, not at the regular fall limit", () => {
+  const g = start();
+  g.checkpoint = 5;
+  g.x = lava.x;
+  g.z = lava.z;
+  g.y = lava.y + 0.005;
+  g.vy = -1;
+  g.floor = -1;
+  g.tick();
+  expect([g.floor, g.x, g.y, g.z]).toEqual([5, 7.8, 1.55, -14.4]);
+});
+it("does not land inside a high pillar or catch its underside", () => {
+  const g = start();
+  g.x = 4;
+  g.z = -19.5;
+  g.y = 0.2;
+  g.floor = -1;
+  g.vy = 1;
+  run(g, 0.14);
+  expect(g.floor).toBe(-1);
 });

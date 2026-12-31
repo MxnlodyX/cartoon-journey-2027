@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as T from "three";
+import { Lava } from "./Lava";
 import { Ball, Glow, LightStar, random, starGeometry } from "./art";
 import {
   Game,
@@ -183,14 +184,29 @@ function Garden({ title }: { title: boolean }) {
           tree(s * (5.1 + i * 0.77), -1.7, -2 - rng() * 2, 2.6 + rng() * 1.46);
       }
     } else {
-      for (const { x, z, w, d, star, checkpoint } of platforms) {
-        if (star) continue;
-        base(x, 0, z, w, d);
+      for (const { x, y, z, w, d, kind, checkpoint } of platforms) {
+        if (kind === "star") continue;
+        if (kind === "basalt") {
+          blocks.push(
+            [[x, y, z], [w, 1.15, d], "#544969"],
+            [[x, y - 0.33, z], [w * 0.95, 6, d * 0.95], "#33263e"],
+          );
+          for (const side of [-1, 1]) {
+            for (const edge of [-1, 1]) {
+              const a = x + w * 0.4 * side,
+                b = z + d * 0.4 * edge;
+              stones.push([[a, y - 0.38, b], [0.23, 0.51, 0.23], "#44283f"]);
+              lights.push([[a, y + 0.09, b], [0.064, 0.07, 0.064], "#ffbe54"]);
+            }
+          }
+          continue;
+        }
+        base(x, y, z, w, d);
         for (let i = 0; i < w * d * 0.8; i++) {
           const a = detail() - 0.5,
             b = detail() - 0.5;
           bulbs.push([
-            [x + a * w * 0.91, 0.003, z + b * d * 0.96],
+            [x + a * w * 0.91, y + 0.003, z + b * d * 0.96],
             [0.043 + detail() * 0.087, 0.008, 0.047],
             i % 2 ? "#82bd6c" : "#49a774",
           ]);
@@ -199,17 +215,19 @@ function Garden({ title }: { title: boolean }) {
           for (let j = 0; j < w * 4; j++) {
             const a = x + sign * (w / 2 - 0.1 - rng() * 0.39),
               b = z + (rng() - 0.5) * (d - 0.72);
-            sprout(a, 0, b, 0.14);
-            if (j % 2 === 0) flower(a, 0.03, b, 0.071);
+            if (Math.abs(b - z) < 0.47) continue; // Leave the lateral arrows clear.
+            sprout(a, y, b, 0.14);
+            if (j % 2 === 0) flower(a, y + 0.03, b, 0.071);
           }
           if (checkpoint !== undefined || w >= 5)
-            tree(x + sign * (w / 2 - 0.52), 0, z - d / 2 + 0.58, 1.8 + rng());
+            tree(x + sign * (w / 2 - 0.52), y, z - d / 2 + 0.58, 1.8 + rng());
         }
       }
     }
     for (let i = 0; i < (title ? 4 : Math.ceil(-hillZ / 4)); i++) {
       const s = i % 2 ? 1 : -1;
-      const x = s * (title ? [6.1, 7.8, 13, 15][i] : 7 + rng() * 9),
+      const x =
+          s * (title ? [6.1, 7.8, 13, 15][i] : (s > 0 ? 14 : 10) + rng() * 7),
         y = title ? [1, 1.55, 2.5, 0.3][i] : rng() * 6 - 2,
         z = title ? -10 - i * 2 : -i * 4 - 5;
       const w = title ? 3.55 : rng() * 3 + 2;
@@ -283,12 +301,12 @@ function Lantern({ position, scale = 1 }: { position: Vec; scale?: number }) {
 }
 function StarPlatform({ game, index }: { game: Game; index: number }) {
   const mat = useRef<T.MeshStandardMaterial>(null!);
-  const { x, z } = platforms[index];
+  const { x, y, z } = platforms[index];
   useFrame(() => {
     mat.current.emissiveIntensity = game.floor === index ? 1.4 : 0.23;
   });
   return (
-    <group position={[x, 0, z]}>
+    <group position={[x, y, z]}>
       <mesh geometry={star} position-y={-0.29}>
         <meshStandardMaterial
           color="#ffc65a"
@@ -403,6 +421,8 @@ export function Level({
         </>
       ) : (
         <>
+          <Lava game={g} reduced={reduced} />
+          <Trail />
           {hurdles.map((h) => (
             <group key={h.z} position={[h.x, 0, h.z]}>
               {[-1, 1].map((side) => (
@@ -435,10 +455,10 @@ export function Level({
             </group>
           ))}
           {platforms.map((p, i) =>
-            p.star ? (
+            p.kind === "star" ? (
               <StarPlatform key={i} game={g} index={i} />
             ) : p.w >= 5 ? (
-              <group key={i} position={[p.x, 0, p.z]}>
+              <group key={i} position={[p.x, p.y, p.z]}>
                 {[-1, 1].map((s) => (
                   <Lantern
                     key={s}
@@ -453,7 +473,7 @@ export function Level({
               <mesh
                 key={i}
                 rotation-x={-Math.PI / 2}
-                position={[0, 0.023, p.z]}
+                position={[p.x, p.y + 0.023, p.z]}
               >
                 <ringGeometry args={[0.91, 1.02, 32]} />
                 <meshBasicMaterial
@@ -470,6 +490,39 @@ export function Level({
           )}
         </>
       )}
+    </>
+  );
+}
+
+// Face the next landing, including the turns across the screen.
+function Trail() {
+  return (
+    <>
+      {platforms.slice(0, -1).map((p, i) => {
+        const next = platforms[i + 1];
+        const yaw = Math.atan2(p.x - next.x, p.z - next.z);
+        const lateral = next.x !== p.x;
+        const distance =
+          p.kind === "star" ? 0.85 : (lateral ? p.w : p.d) * 0.5 - 0.43;
+        return (
+          <group key={i} position={[p.x, p.y + 0.04, p.z]} rotation-y={yaw}>
+            <group position-z={-distance}>
+              {[-1, 1].map((side) => (
+                <mesh
+                  key={side}
+                  position-x={0.15 * side}
+                  rotation-y={-0.67 * side}
+                >
+                  <boxGeometry args={[0.47, 0.022, 0.135]} />
+                  <meshBasicMaterial
+                    color={p.kind === "star" ? "#bb6048" : "#fff1a3"}
+                  />
+                </mesh>
+              ))}
+            </group>
+          </group>
+        );
+      })}
     </>
   );
 }

@@ -2,7 +2,7 @@ import { useRef } from "react";
 import * as T from "three";
 import { useFrame } from "@react-three/fiber";
 import { Ball, shade } from "./art";
-import type { Game } from "./physics";
+import { type Game, platforms, supports } from "./physics";
 const fur = "#211c33",
   cream = "#ffda91";
 const tail = new T.TubeGeometry(
@@ -78,7 +78,7 @@ export function Cat({ game: g, reduced }: { game: Game; reduced: boolean }) {
     const t = g.clock,
       m = reduced ? 0 : 1,
       walk = Math.sin(t * 15) * g.speed,
-      air = g.y > 0;
+      air = g.floor < 0;
     const pose = g.phase === "title" || g.phase === "intro";
     const sleep = g.phase === "intro" && g.time < 1.8;
     const turn = pose ? -0.22 : g.heading;
@@ -88,8 +88,11 @@ export function Cat({ game: g, reduced }: { game: Game; reduced: boolean }) {
       Math.atan2(Math.sin(turn - r.rotation.y), Math.cos(turn - r.rotation.y));
     r.position.set(g.x, g.y, g.z);
     r.scale.setScalar(pose ? 1 : 0.61);
-    shadow.current.visible = g.y >= 0 && (g.floor >= 0 || air);
-    shadow.current.position.y = 0.019 - g.y;
+    const below = air
+      ? platforms.find((p) => p.y <= g.y && supports(p, g.x, g.z))
+      : platforms[g.floor];
+    shadow.current.visible = !!below;
+    if (below) shadow.current.position.y = (below.y + 0.019 - g.y) / r.scale.y;
     body.current.position.y =
       m * (Math.sin(t * 2.4) * 0.013 + Math.abs(walk) * 0.052) +
       (sleep ? -0.2 : 0);

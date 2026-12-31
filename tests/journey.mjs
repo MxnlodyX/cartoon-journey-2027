@@ -44,21 +44,29 @@ try {
       const prev = platforms[i - 1],
         p = platforms[i],
         dx = p.x - prev.x;
-      const side = dx > 0 ? "KeyD" : "KeyA";
-      const diag = Math.round(Math.abs(dx) * Math.SQRT2 * 25);
-      const full = diag + Math.round((prev.z - p.z - Math.abs(dx)) * 25);
-      const lead = Math.max(0, full - 103);
+      // Each leg follows one axis. Release movement above the landing
+      // and allow the longer downhill jumps time to settle.
+      const code = dx === 0 ? "KeyW" : dx > 0 ? "KeyD" : "KeyA";
+      const full = Math.round(Math.hypot(dx, p.z - prev.z) * 25);
+      const runway = (dx === 0 ? prev.d : prev.w) / 2 - 0.25;
+      const lead = Math.min(Math.floor(runway * 25), Math.max(0, full - 103));
       for (let n = 0; n < full; n++) {
         const keys = [];
-        if (!n) keys.push(key("KeyW", true));
+        if (n === 0) keys.push(key(code, true));
         if (n === lead) keys.push(key("Space", true), key("Space", false));
-        if (diag && n === full - diag) keys.push(key(side, true));
         action(...keys);
       }
-      action(key("KeyW", false), key(side, false));
-      wait(12);
+      action(key(code, false));
+      wait(31);
       action(() => landed.push(window.current.floor));
     }
+    // Stop at the center of each gift. Waiting on DOM paint to release
+    // the keys can carry Cartoon past a prompt on slow WebGL machines.
+    window.walk = (ticks, codes) => {
+      action(...codes.map((code) => key(code, true)));
+      wait(ticks - 1);
+      action(...codes.map((code) => key(code, false)));
+    };
     window.landed = landed;
     Game.prototype.tick = function (dt) {
       window.current = this;
@@ -66,14 +74,14 @@ try {
       original.call(this, dt);
     };
   });
-  await page.waitForFunction(() => window.landed.length === 29, null, {
+  await page.waitForFunction(() => window.landed.length === 18, null, {
     timeout: 300000,
   });
   const path = await page.evaluate(() => window.landed);
   console.log("Landings", path);
   assert.deepEqual(
     path,
-    Array.from({ length: 29 }, (_, i) => i + 1),
+    Array.from({ length: 18 }, (_, i) => i + 1),
   );
   const phase = async (p) =>
     page.locator('main[data-phase="' + p + '"]').waitFor({ timeout: 120000 });
@@ -84,27 +92,26 @@ try {
   await phase("envelopeReady");
   assert.equal(await page.getByText("Open the Letter").count(), 0);
   await page.screenshot({ path: "test-results/collect.png" });
-  await page.keyboard.down("d");
-  await page.keyboard.down("s");
-  await page.getByText("Open the Letter").waitFor();
-  await page.keyboard.up("d");
-  await page.keyboard.up("s");
+  await page.evaluate(() => window.walk(71, ["KeyD", "KeyS"]));
+  await page.waitForFunction(
+    () => window.current.speed === 0 && window.current.gift === "letter",
+  );
   await click("Open the Letter");
   await page.getByText("ดูแลตัวเองดี ๆ นะ").waitFor();
   await click("Watch fireworks again");
   await click("Skip");
   await phase("envelopeReady");
-  await page.keyboard.down("d");
-  await page.keyboard.down("s");
-  await page.getByText("Open the Letter").waitFor();
-  await page.keyboard.up("d");
-  await page.keyboard.up("s");
+  await page.evaluate(() => window.walk(71, ["KeyD", "KeyS"]));
+  await page.waitForFunction(
+    () => window.current.speed === 0 && window.current.gift === "letter",
+  );
   await click("Open the Letter");
   await click("Close letter");
   await phase("finished");
-  await page.keyboard.down("a");
-  await page.getByText("Open café ticket").waitFor();
-  await page.keyboard.up("a");
+  await page.evaluate(() => window.walk(100, ["KeyA"]));
+  await page.waitForFunction(
+    () => window.current.speed === 0 && window.current.gift === "ticket",
+  );
   await click("Open café ticket");
   await phase("ticketOpen");
   const file = page.waitForEvent("download");
@@ -112,9 +119,10 @@ try {
   await (await file).saveAs("test-results/coupon.png");
   await page.screenshot({ path: "test-results/ticket.png" });
   await click("Close ticket");
-  await page.keyboard.down("d");
-  await page.getByText("Open the Letter").waitFor();
-  await page.keyboard.up("d");
+  await page.evaluate(() => window.walk(100, ["KeyD"]));
+  await page.waitForFunction(
+    () => window.current.speed === 0 && window.current.gift === "letter",
+  );
   await click("Open the Letter");
   await click("Replay journey");
   await phase("title");

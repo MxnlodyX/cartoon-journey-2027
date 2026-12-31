@@ -24,7 +24,7 @@ export function Scene({ game: g, reduced }: { game: Game; reduced: boolean }) {
       ? 36
       : movie
         ? 46
-        : Math.max(51, Math.min(76, 38 / aspect));
+        : Math.max(54, Math.min(76, 68 / aspect));
     const far = title || movie ? 48 : 32;
     if (cam.fov !== fov || cam.far !== far) {
       cam.far = far;
@@ -45,15 +45,15 @@ export function Scene({ game: g, reduced }: { game: Game; reduced: boolean }) {
       const follow =
         !reduced &&
         last.current === mode &&
-        Math.abs(cam.position.z - g.z - 5) < 6
+        Math.abs(cam.position.z - g.z - 5) < 6 &&
+        Math.abs(cam.position.x - g.x) < 6
           ? 1 - Math.exp(-dt * 14)
           : 1;
       const focus = g.z + (g.phase === "playing" ? 0 : 1.2);
-      cam.position.x +=
-        ((letter ? g.x * 0.72 : g.x * 0.8) - cam.position.x) * follow;
-      cam.position.y = 5.8;
+      cam.position.x += ((letter ? g.x * 0.72 : g.x) - cam.position.x) * follow;
+      cam.position.y += (6.35 + g.groundY - cam.position.y) * follow;
       cam.position.z += (focus + 5 - cam.position.z) * follow;
-      cam.lookAt(cam.position.x, 0.25, cam.position.z - 7.35);
+      cam.lookAt(cam.position.x, cam.position.y - 6.1, cam.position.z - 7.1);
     }
     last.current = mode;
   }, -1);

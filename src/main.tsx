@@ -166,7 +166,7 @@ function Hud({ game: g }: { game: Game }) {
     <>
       <div className="progress">
         <PawPrint size={20} fill="currentColor" />
-        {g.stage + 1} / 4
+        {g.stage + 1} / {copy.stages.length}
       </div>
       {g.phase === "playing" ? (
         <>
@@ -389,8 +389,9 @@ function App() {
                 <Gamepad2 size={40} />
                 <h2>How to play</h2>
                 <p>
-                  Guide Cartoon across the islands to the glowing star. Aim for
-                  the light circles on the stars. Jump over red-and-white rails.
+                  Follow the arrows up, down and sideways. Avoid the lava and
+                  aim for the light circles on the stars. Jump over
+                  red-and-white rails.
                 </p>
                 <p>
                   Drag the left joystick to walk. Keep moving and tap Jump near
