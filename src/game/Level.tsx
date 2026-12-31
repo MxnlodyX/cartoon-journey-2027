@@ -2,7 +2,14 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as T from "three";
 import { Ball, Glow, LightStar, random, starGeometry } from "./art";
-import { Game, platforms, starRadius } from "./physics";
+import {
+  Game,
+  platforms,
+  starRadius,
+  markerZ,
+  hurdles,
+  hillZ,
+} from "./physics";
 
 const shape = new T.Shape();
 shape.moveTo(-0.4, -0.5);
@@ -200,7 +207,7 @@ function Garden({ title }: { title: boolean }) {
         }
       }
     }
-    for (let i = 0; i < (title ? 4 : 20); i++) {
+    for (let i = 0; i < (title ? 4 : Math.ceil(-hillZ / 4)); i++) {
       const s = i % 2 ? 1 : -1;
       const x = s * (title ? [6.1, 7.8, 13, 15][i] : 7 + rng() * 9),
         y = title ? [1, 1.55, 2.5, 0.3][i] : rng() * 6 - 2,
@@ -356,7 +363,7 @@ export function Level({
       title ? -Math.min(1.32, (2.48 * size.width) / size.height) : 0,
       (intro ? 0.45 + Math.max(0, 1.8 - g.time) * 1.9 : title ? 1.45 : 1.45) +
         Math.sin(t * 2) * 0.066,
-      title ? 0.16 : -66,
+      title ? 0.16 : markerZ,
     );
     marker.current.rotation.z = 0.16 * Math.sin(t * 1.6);
   });
@@ -396,6 +403,37 @@ export function Level({
         </>
       ) : (
         <>
+          {hurdles.map((h) => (
+            <group key={h.z} position={[h.x, 0, h.z]}>
+              {[-1, 1].map((side) => (
+                <group key={side} position-x={side * h.width * 0.48}>
+                  <mesh position-y={h.height / 2}>
+                    <cylinderGeometry args={[0.09, 0.12, h.height, 8]} />
+                    <meshStandardMaterial color="#783451" />
+                  </mesh>
+                  <Ball
+                    color="#ffdf68"
+                    lit={false}
+                    position-y={h.height + 0.05}
+                    scale={0.115}
+                  />
+                  <Glow position-y={h.height + 0.05} color="#ff6467" size={1} />
+                </group>
+              ))}
+              {Array.from({ length: 11 }, (_, i) => (
+                <mesh
+                  key={i}
+                  position={[((i - 5) * h.width) / 11, h.height - 0.11, 0]}
+                  rotation-z={Math.PI / 2}
+                >
+                  <cylinderGeometry
+                    args={[0.115, 0.115, h.width / 11 + 0.002, 12]}
+                  />
+                  <meshStandardMaterial color={i % 2 ? "#fff6c2" : "#fa3046"} />
+                </mesh>
+              ))}
+            </group>
+          ))}
           {platforms.map((p, i) =>
             p.star ? (
               <StarPlatform key={i} game={g} index={i} />
@@ -425,7 +463,7 @@ export function Level({
             ) : null,
           )}
           {g.phase === "playing" && (
-            <mesh rotation-x={-Math.PI / 2} position={[0, 0.02, -66]}>
+            <mesh rotation-x={-Math.PI / 2} position={[0, 0.02, markerZ]}>
               <ringGeometry args={[1.18, 1.25, 48]} />
               <meshBasicMaterial color="#ffed87" />
             </mesh>

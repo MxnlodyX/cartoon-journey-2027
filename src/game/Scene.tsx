@@ -3,8 +3,8 @@ import { useFrame } from "@react-three/fiber";
 import * as T from "three";
 import { Cat } from "./Cat";
 import { Level } from "./Level";
-import { Envelope, Fireworks } from "./Ending";
-import { Game, step } from "./physics";
+import { FallingGift, Fireworks } from "./Ending";
+import { Game, step, hillZ } from "./physics";
 export function Scene({ game: g, reduced }: { game: Game; reduced: boolean }) {
   const accumulator = useRef(0);
   const last = useRef("");
@@ -37,9 +37,9 @@ export function Scene({ game: g, reduced }: { game: Game; reduced: boolean }) {
       cam.lookAt(0, dist * 0.16, 0);
     } else if (movie) {
       const pan = T.MathUtils.smoothstep(g.time, 11.25, 12.4);
-      const x = pan * (aspect < 1 ? 1.62 : 0.55);
-      cam.position.set(x, 2.44 + pan, -58);
-      cam.lookAt(x, 2.84 - pan * 3, -75);
+      const x = 0;
+      cam.position.set(x, 2.44 + pan, hillZ + 7);
+      cam.lookAt(x, 2.84 - pan * 3, hillZ - 10);
     } else {
       const letter = g.phase === "envelopeReady";
       const follow =
@@ -50,7 +50,7 @@ export function Scene({ game: g, reduced }: { game: Game; reduced: boolean }) {
           : 1;
       const focus = g.z + (g.phase === "playing" ? 0 : 1.2);
       cam.position.x +=
-        ((letter ? g.x * 0.72 + 0.61 : g.x * 0.8) - cam.position.x) * follow;
+        ((letter ? g.x * 0.72 : g.x * 0.8) - cam.position.x) * follow;
       cam.position.y = 5.8;
       cam.position.z += (focus + 5 - cam.position.z) * follow;
       cam.lookAt(cam.position.x, 0.25, cam.position.z - 7.35);
@@ -71,7 +71,10 @@ export function Scene({ game: g, reduced }: { game: Game; reduced: boolean }) {
       <Cat game={g} reduced={reduced} />
       {movie && <Fireworks game={g} reduced={reduced} />}
       {!title && g.phase !== "playing" && (
-        <Envelope game={g} reduced={reduced} />
+        <>
+          <FallingGift game={g} reduced={reduced} />
+          <FallingGift ticket game={g} reduced={reduced} />
+        </>
       )}
     </>
   );

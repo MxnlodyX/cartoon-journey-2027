@@ -9,6 +9,8 @@ import { createRoot } from "react-dom/client";
 import { Canvas } from "@react-three/fiber";
 import {
   ChevronRight,
+  Smartphone,
+  Ticket as TicketIcon,
   Gamepad2,
   MailOpen,
   PawPrint,
@@ -20,6 +22,7 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
+import { Ticket } from "./Ticket";
 import { Scene } from "./game/Scene";
 import { Game } from "./game/physics";
 import { copy } from "./content";
@@ -144,9 +147,11 @@ function Cinema({ game: g }: { game: Game }) {
       <button className="skip" onClick={() => g.enter("envelopeReady")}>
         Skip <SkipForward size={17} />
       </button>
-      <h2 className={"count " + (tick < 3 ? "number" : "")}>
-        {tick < 3 ? 3 - tick : copy.greeting}
-      </h2>
+      {tick < 12 && (
+        <h2 className={"count " + (tick < 3 ? "number" : "")}>
+          {tick < 3 ? 3 - tick : copy.greeting}
+        </h2>
+      )}
     </>
   );
 }
@@ -175,6 +180,11 @@ function Hud({ game: g }: { game: Game }) {
               {copy.stages[g.stage]}
             </p>
           )}
+          {message && g.stage === 2 && (
+            <div lang="th" className="tutorial">
+              {copy.rails}
+            </div>
+          )}
           {g.tutorial && (
             <div className="tutorial">
               <span className="desktop">
@@ -184,10 +194,19 @@ function Hud({ game: g }: { game: Game }) {
             </div>
           )}
         </>
-      ) : g.nearby ? (
+      ) : g.gift ? (
         <button className="primary open" onClick={() => g.open()}>
-          <MailOpen size={22} />
-          Open the Letter
+          {g.gift === "ticket" ? (
+            <>
+              <TicketIcon size={22} />
+              Open café ticket
+            </>
+          ) : (
+            <>
+              <MailOpen size={22} />
+              Open the Letter
+            </>
+          )}
         </button>
       ) : g.phase === "envelopeReady" ? (
         <p className="notice" lang="th">
@@ -214,12 +233,25 @@ function App() {
     () => matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
   const [muted, setMute] = useState(false);
+  const [portrait] = useState(() =>
+    matchMedia("(orientation: portrait) and (any-pointer: coarse)"),
+  );
+  const [rotate, setRotate] = useState(portrait.matches);
+  useEffect(() => {
+    function change() {
+      g.clear();
+      setRotate(portrait.matches);
+    }
+    portrait.addEventListener("change", change);
+    return () => portrait.removeEventListener("change", change);
+  }, [g, portrait]);
+  g.paused = rotate || !!dialog || lost;
   const p = g.phase;
   g.onChange = refresh;
   g.sound = muted ? () => {} : sound;
   function modal(value: typeof dialog) {
     g.clear();
-    g.paused = !!value;
+    g.paused = rotate || !!value;
     setDialog(value);
   }
   useEffect(() => {
@@ -288,7 +320,16 @@ function App() {
       >
         <Scene game={g} reduced={reduced} />
       </Canvas>
-      <div className="ui" inert={!!dialog}>
+      {rotate && (
+        <div role="alert" className="veil rotate">
+          <div>
+            <Smartphone size={78} />
+            <h2>Rotate your phone</h2>
+            <p lang="th">{copy.rotate}</p>
+          </div>
+        </div>
+      )}
+      <div className="ui" inert={!!dialog || rotate}>
         {(p === "title" || g.active) && (
           <div className="tools">
             <button
@@ -324,9 +365,10 @@ function App() {
         {p === "intro" && <Intro game={g} />}
         {g.active && <Hud key={g.phase} game={g} />}
         {p === "cinematic" && <Cinema game={g} />}
+        {p === "ticketOpen" && <Ticket close={() => g.enter("finished")} />}
         {p === "letterOpen" && <Letter game={g} />}
       </div>
-      {dialog && (
+      {dialog && !rotate && (
         <div className="veil" onClick={() => modal(null)}>
           <section
             role="dialog"
@@ -348,7 +390,7 @@ function App() {
                 <h2>How to play</h2>
                 <p>
                   Guide Cartoon across the islands to the glowing star. Aim for
-                  the light circles on the stars.
+                  the light circles on the stars. Jump over red-and-white rails.
                 </p>
                 <p>
                   Drag the left joystick to walk. Keep moving and tap Jump near

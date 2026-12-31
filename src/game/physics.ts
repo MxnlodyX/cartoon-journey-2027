@@ -17,21 +17,46 @@ function island(
   return { x, z, w, d, checkpoint, star };
 }
 const star = (x: number, z: number) => island(x, z, 3.4, 3.4, undefined, true);
+export const hillZ = -128;
+export const markerZ = hillZ - 1;
+export const giftZ = hillZ + 1;
 export const platforms = [
   island(0, 0, 6, 6, 0),
   island(0, -5.5, 3),
-  island(1, -9.5, 3),
-  island(-0.5, -13.5, 3),
-  island(0, -18, 6, 5, 1),
-  star(0, -23),
-  star(1.4, -27),
-  star(-1, -31),
-  star(0, -35),
-  island(0, -40, 6, 5, 2),
-  island(0, -46, 5),
-  island(0, -52, 5),
-  island(0, -58, 6, 6, 3),
-  island(0, -65, 10, 8),
+  island(1.6, -9.5, 2.7),
+  island(-0.8, -13.5, 2.6),
+  island(-2, -18, 2.3),
+  island(0.6, -22, 2.5),
+  island(0, -27, 6, 5, 1),
+  star(-1, -32),
+  star(1.4, -36),
+  star(2.7, -40),
+  star(0.3, -44),
+  star(-2.2, -48),
+  star(-0.8, -52),
+  star(1.5, -56),
+  island(0, -61, 6, 5, 2),
+  island(-1, -66, 1.65, 4),
+  island(1, -70, 1.6, 3.4),
+  island(1, -75, 3.8, 4.5),
+  island(1, -79.5, 3.8, 4.5),
+  island(1, -84, 3.8, 4.5),
+  island(-1.3, -88, 2.1),
+  island(-2, -92.5, 1.5, 3.4),
+  island(0, -97, 6, 5, 3),
+  star(1.5, -102),
+  star(-1, -106),
+  island(-1, -110.5, 2.7, 4.5),
+  island(-1, -115, 2.7, 4.5),
+  island(1.6, -119, 2),
+  island(0.3, -123, 1.65, 2.2),
+  island(0, hillZ, 10, 8),
+];
+// Rails span the joins of consecutive bridge sections.
+export const hurdles = [
+  { x: 1, z: -77.25, width: 3.8, height: 0.73 },
+  { x: 1, z: -81.75, width: 3.8, height: 0.93 },
+  { x: -1, z: -112.75, width: 2.7, height: 1.08 },
 ];
 export const starRadius = 1.24;
 export function supports(p: Platform, x: number, z: number) {
@@ -47,6 +72,7 @@ export type Phase =
   | "playing"
   | "cinematic"
   | "envelopeReady"
+  | "ticketOpen"
   | "letterOpen"
   | "finished";
 export const step = 1 / 120;
@@ -78,11 +104,11 @@ export class Game {
       this.phase === "finished"
     );
   }
-  get nearby() {
-    return (
-      Math.hypot(this.x - 2, this.z + 64) < 1.3 &&
-      this.floor === platforms.length - 1
-    );
+  get gift() {
+    if (this.floor !== platforms.length - 1) return null;
+    if (Math.hypot(this.x - 2, this.z - giftZ) < 1.3) return "letter";
+    if (Math.hypot(this.x + 2, this.z - giftZ) < 1.3) return "ticket";
+    return null;
   }
   clear() {
     this.keys.clear();
@@ -110,7 +136,7 @@ export class Game {
     }
     if (phase === "cinematic") {
       this.reset(platforms.length - 1);
-      this.z = -66;
+      this.z = markerZ;
       this.checkpoint = this.floor;
     }
     if (phase === "envelopeReady") {
@@ -121,10 +147,10 @@ export class Game {
   open() {
     if (
       (this.phase === "envelopeReady" || this.phase === "finished") &&
-      this.nearby
+      this.gift
     ) {
       this.sound("letter");
-      this.enter("letterOpen");
+      this.enter(this.gift === "ticket" ? "ticketOpen" : "letterOpen");
     }
   }
   jump() {
@@ -138,7 +164,7 @@ export class Game {
       return;
     }
     if (!this.active) return;
-    const near = this.nearby;
+    const near = this.gift;
     const pressed = (a: string, b: string) =>
       Number(this.keys.has(a) || this.keys.has(b));
     const dx =
@@ -187,16 +213,24 @@ export class Game {
         }
       }
     }
-    if (this.y < -8) {
+    const hitRail =
+      this.y >= 0 &&
+      hurdles.some(
+        (h) =>
+          Math.abs(this.z - h.z) < 0.36 &&
+          Math.abs(this.x - h.x) < h.width / 2 + 0.2 &&
+          this.y < h.height,
+      );
+    if (this.y < -8 || hitRail) {
       this.reset();
       this.onChange();
     }
     if (
       this.phase === "playing" &&
       this.floor === platforms.length - 1 &&
-      Math.hypot(this.x, this.z + 66) < 1.25
+      Math.hypot(this.x, this.z - markerZ) < 1.25
     )
       this.enter("cinematic");
-    if (near !== this.nearby) this.onChange();
+    if (near !== this.gift) this.onChange();
   }
 }

@@ -15,15 +15,17 @@ npm run dev
 
 ## Play
 
+- On a phone, turn the screen sideways. The game pauses in portrait and resumes when you return to landscape.
 - Drag the left joystick and tap **Jump** with your other thumb. On desktop use WASD or arrows and Space. Keep moving during jumps and aim for the pale circles on the stars.
-- Lanterns mark the larger islands. Checkpoints save automatically for this playthrough. Falling gives unlimited retries. Settings offers reduced motion, a checkpoint reset and a return to the title.
-- Follow the glowing star on the hill. Watch or skip the countdown and fireworks. When control returns, walk toward the envelope and choose **Open the Letter** or press E. Close the card to explore, replay the fireworks or start over.
+- Aim down the narrow bridges and jump over red-and-white rails. Touching a rail resets the run to the last checkpoint. Lanterns mark the larger islands. Checkpoints save automatically for this playthrough. Falling gives unlimited retries. Settings offers reduced motion, a checkpoint reset and a return to the title.
+- Follow the glowing star on the hill. Watch or skip the countdown and fireworks. When control returns, collect the pink café ticket on the left and the letter on the right in either order. Walk close and tap the prompt or press E. Close each card to continue exploring.
+- **Save PNG** downloads an illustrated ticket for a meal paid for by the sender. You can also take a screenshot. This is a personal invitation, redeemable with the sender only. The stripe pattern is decorative.
 - Audio begins after a gesture. The speaker toggles music and effects. There is no account, server storage or tracking. Reloading resets progress.
 - A WebGL 2 browser is required for 3D. A direct greeting is available if WebGL is unavailable.
 
 ## Edit the greeting
 
-Change `src/content.ts` to revise the Thai intro, stage messages, greeting, prompt, card and signature. Rebuild before sharing. The original brief and `assets/cartoon-reference.png` are design references. All models and effects are generated in code, the accompaniment uses Web Audio, and the fonts ship locally.
+Change `src/content.ts` to revise the Thai intro, stage messages, greeting, prompts, café ticket, card and signature. Rebuild before sharing. The original brief and `assets/cartoon-reference.png` are design references. All models and effects are generated in code, the accompaniment uses Web Audio, and the fonts ship locally.
 
 ## Verify
 
@@ -33,9 +35,9 @@ npm run build
 npm run preview
 ```
 
-Vitest checks movement, jump timing, safe landing areas, all 13 crossings, checkpoint recovery, the ending and replay. The build runs TypeScript first. Preview serves the production files.
+Vitest checks movement, jump timing, safe landing areas, all 29 crossings, rail collisions, checkpoint recovery, the ending and replay. The build runs TypeScript first. Preview serves the production files.
 
-For browser tests, start **npm run dev** in a separate terminal. The Playwright script imports the development physics module to time keyboard events against simulation ticks. It uses the real movement solver and does not teleport the player. It also uses Chromium touch events for the first jump and fall, checks reduced motion and tests the greeting fallback.
+For browser tests, start **npm run dev** in a separate terminal. The Playwright script imports the development physics module to time keyboard events against simulation ticks. It uses the real movement solver and does not teleport the player. It also uses Chromium touch events for the first jump and fall in landscape, checks the portrait prompt, ticket download and reduced motion and tests the greeting fallback.
 
 ```sh
 npx playwright install chromium

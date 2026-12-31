@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { Game, platforms, step, supports } from "./physics";
+import { Game, platforms, step, supports, hurdles, giftZ } from "./physics";
 function start() {
   const g = new Game();
   g.enter("playing");
@@ -19,7 +19,7 @@ it("walks to the first edge and jumps the first gap", () => {
   expect(g.floor).toBe(1);
 });
 it("does not catch invisible star corners", () =>
-  expect(supports(platforms[5], 1, -22)).toBe(false));
+  expect(supports(platforms[7], 0, -31)).toBe(false));
 it("allows late jumps, prevents double jumps, and buffers before landing", () => {
   const g = start();
   g.z = -2.99;
@@ -41,7 +41,7 @@ it("crosses all islands with continuous movement, recovers checkpoints and repla
   const g = start();
   for (const [i, p] of platforms.entries()) {
     if (i === 0) continue;
-    if (i === 5 || i === 10 || i === 13) {
+    if (platforms[i - 1].checkpoint !== undefined && i > 1) {
       const saved = g.checkpoint;
       g.keys.add("ArrowRight");
       run(g, 1.8);
@@ -70,7 +70,7 @@ it("crosses all islands with continuous movement, recovers checkpoints and repla
   g.keys.add("KeyD");
   g.keys.add("KeyS");
   run(g, 0.58);
-  expect(g.nearby).toBe(true);
+  expect(g.gift).toBe("letter");
   g.open();
   expect(g.phase).toBe("letterOpen");
   g.enter("finished");
@@ -84,4 +84,37 @@ it("crosses all islands with continuous movement, recovers checkpoints and repla
   g.enter("title");
   g.enter("playing");
   expect([g.stage, g.floor, g.z]).toEqual([0, 0, 0]);
+});
+
+it("resets to the checkpoint when walking into each striped rail", () => {
+  for (const h of hurdles) {
+    const g = start();
+    g.checkpoint = platforms.reduce(
+      (last, p, i) => (p.checkpoint !== undefined && p.z > h.z ? i : last),
+      0,
+    );
+    g.x = h.x;
+    g.z = h.z + 1;
+    g.keys.add("KeyW");
+    run(g, 0.3);
+    expect(g.floor).toBe(g.checkpoint);
+  }
+});
+it("requires proximity to open the cafe ticket and freezes movement inside it", () => {
+  const g = start();
+  g.enter("cinematic");
+  g.enter("envelopeReady");
+  g.open();
+  expect(g.phase).toBe("envelopeReady");
+  g.keys.add("KeyA");
+  g.keys.add("KeyS");
+  run(g, 0.59);
+  g.open();
+  expect(g.phase).toBe("ticketOpen");
+  expect(g.z).toBeCloseTo(giftZ, 1);
+  const x = g.x;
+  run(g, 1);
+  expect(g.x).toBe(x);
+  g.enter("finished");
+  expect(g.gift).toBe("ticket");
 });

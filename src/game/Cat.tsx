@@ -70,6 +70,7 @@ export function Cat({ game: g, reduced }: { game: Game; reduced: boolean }) {
     body = useRef<T.Group>(null!),
     head = useRef<T.Group>(null!),
     eyes = useRef<T.Group>(null!),
+    arms = useRef<T.Group>(null!),
     feet = useRef<T.Group>(null!),
     curl = useRef<T.Group>(null!),
     shadow = useRef<T.Mesh>(null!);
@@ -100,8 +101,15 @@ export function Cat({ game: g, reduced }: { game: Game; reduced: boolean }) {
     );
     eyes.current.visible = !sleep && (reduced || t % 4.5 <= 4.36);
     curl.current.rotation.x = m * Math.sin(t * 3) * 0.27;
+    arms.current.children.forEach((arm, i) => {
+      const side = i === 0 ? -1 : 1;
+      arm.rotation.z =
+        side *
+        (air ? 1.42 : sleep ? 0.85 : 0.36 + 0.08 * m * Math.sin(t * 2.4));
+      arm.rotation.x = sleep ? -0.8 : air ? -0.55 : -0.26 + side * walk * 0.88;
+    });
     feet.current.children.forEach((foot, i) => {
-      const stride = (i === 0 || i === 3 ? 1 : -1) * walk;
+      const stride = (i === 0 ? 1 : -1) * walk;
       foot.position.y = 0.18 + (air ? 0.06 : Math.max(stride, 0) * 0.14);
       foot.rotation.x = air ? -0.7 : stride * 0.6;
     });
@@ -119,18 +127,37 @@ export function Cat({ game: g, reduced }: { game: Game; reduced: boolean }) {
         />
       </mesh>
       <group ref={feet}>
-        {[-1, 1].flatMap((i) =>
-          [-1, 1].map((j) => (
-            <Ball
-              key={i + ":" + j}
-              color={fur}
-              position={[i * 0.21, 0.18, j * 0.202]}
-              scale={[0.148, 0.21, 0.158]}
-            />
-          )),
-        )}
+        {[-1, 1].map((i) => (
+          <Ball
+            key={i}
+            color={fur}
+            position={[i * 0.202, 0.18, 0.018]}
+            scale={[0.168, 0.218, 0.207]}
+          />
+        ))}
       </group>
       <group ref={body}>
+        <group ref={arms}>
+          {[-1, 1].map((side) => (
+            <group key={side} position={[side * 0.345, 0.752, 0.102]}>
+              <Ball
+                color={fur}
+                position-y={-0.155}
+                scale={[0.124, 0.235, 0.138]}
+              />
+              <Ball
+                color="#30273f"
+                position={[0, -0.33, 0.042]}
+                scale={[0.146, 0.153, 0.158]}
+              />
+              <Ball
+                color="#ee9398"
+                position={[0, -0.463, 0.067]}
+                scale={[0.067, 0.022, 0.056]}
+              />
+            </group>
+          ))}
+        </group>
         <group ref={curl}>
           <mesh geometry={tail}>
             <meshStandardMaterial color={fur} />
@@ -146,16 +173,16 @@ export function Cat({ game: g, reduced }: { game: Game; reduced: boolean }) {
           />
           <Ball color={cream} scale={[0.535, 0.16, 0.5]} position-y={0.03} />
           <group
-            position={[0.397, -0.263, 0.327]}
+            position={[0.255, -0.216, 0.433]}
             rotation-z={0.28}
             rotation-y={0.55}
           >
-            <Ball color={cream} scale={[0.145, 0.35, 0.063]} />
+            <Ball color={cream} scale={[0.125, 0.29, 0.063]} />
             {[-2, -1, 0, 1, 2].map((i) => (
               <Ball
                 key={i}
                 color={cream}
-                position={[0.044 * i, -0.295 + i * i * 0.012, 0]}
+                position={[0.044 * i, -0.245 + i * i * 0.012, 0]}
                 scale={[0.016, 0.09, 0.021]}
               />
             ))}

@@ -544,3 +544,47 @@ main > div.veil {
     font-size: 14px;
   }
 }
+main[data-phase="cinematic"] .sky {
+  filter: brightness(0.55) saturate(1.4);
+}
+.count:not(.number) {
+  font-size: min(6vw, 9dvh);
+  top: 8%;
+  pointer-events: none;
+}
+main > .rotate.veil {
+  z-index: 5;
+  text-align: center;
+  background: #151133e6;
+}
+.rotate svg {
+  transform: rotate(90deg);
+  color: #ffdc75;
+}
+.rotate h2 {
+  margin: 20px 0 10px;
+  font-size: 30px;
+}
+.coupon {
+  align-content: center;
+  gap: 14px;
+  background: radial-gradient(ellipse, #794579ed, #211937f5);
+}
+.coupon canvas {
+  width: min(92vw, 184dvh, 940px);
+  max-width: 100%;
+  filter: drop-shadow(0 8px 12px #21062550);
+}
+.coupon div {
+  display: flex;
+  gap: 14px;
+}
+@media (max-height: 460px) {
+  .coupon {
+    padding: 10px max(16px, env(safe-area-inset-left));
+    gap: 10px;
+  }
+  .coupon canvas {
+    width: min(90vw, calc((100dvh - 100px) * 2.47));
+  }
+}
