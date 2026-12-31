@@ -10,7 +10,6 @@ import { Canvas } from "@react-three/fiber";
 import {
   ChevronRight,
   Smartphone,
-  Ticket as TicketIcon,
   Gamepad2,
   MailOpen,
   PawPrint,
@@ -22,7 +21,6 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
-import { Ticket } from "./Ticket";
 import { Scene } from "./game/Scene";
 import { Game } from "./game/physics";
 import { copy } from "./content";
@@ -190,19 +188,10 @@ function Hud({ game: g }: { game: Game }) {
             </div>
           )}
         </>
-      ) : g.gift ? (
+      ) : g.nearLetter ? (
         <button className="primary open" onClick={() => g.open()}>
-          {g.gift === "ticket" ? (
-            <>
-              <TicketIcon size={22} />
-              Open café ticket
-            </>
-          ) : (
-            <>
-              <MailOpen size={22} />
-              Open the Letter
-            </>
-          )}
+          <MailOpen size={22} />
+          Open the Letter
         </button>
       ) : g.phase === "envelopeReady" ? (
         <p className="notice" lang="th">
@@ -360,7 +349,6 @@ function App() {
         {p === "intro" && <Intro game={g} />}
         {g.active && <Hud key={g.phase} game={g} />}
         {p === "cinematic" && <Cinema game={g} />}
-        {p === "ticketOpen" && <Ticket close={() => g.enter("finished")} />}
         {p === "letterOpen" && <Letter game={g} />}
       </div>
       {dialog && !rotate && (

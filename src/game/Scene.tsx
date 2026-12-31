@@ -3,7 +3,7 @@ import { useFrame } from "@react-three/fiber";
 import * as T from "three";
 import { Cat } from "./Cat";
 import { Level } from "./Level";
-import { FallingGift, Fireworks } from "./Ending";
+import { FallingLetter, Fireworks } from "./Ending";
 import { Game, step, hillZ } from "./physics";
 export function Scene({ game: g, reduced }: { game: Game; reduced: boolean }) {
   const accumulator = useRef(0);
@@ -71,10 +71,7 @@ export function Scene({ game: g, reduced }: { game: Game; reduced: boolean }) {
       <Cat game={g} reduced={reduced} />
       {movie && <Fireworks game={g} reduced={reduced} />}
       {!title && g.phase !== "playing" && (
-        <>
-          <FallingGift game={g} reduced={reduced} />
-          <FallingGift ticket game={g} reduced={reduced} />
-        </>
+        <FallingLetter game={g} reduced={reduced} />
       )}
     </>
   );
