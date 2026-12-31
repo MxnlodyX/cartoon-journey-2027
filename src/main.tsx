@@ -52,10 +52,10 @@ function Letter({ game: g }: { game?: Game }) {
             <button className="primary" onClick={() => g.enter("finished")}>
               Close letter
             </button>
-            <button onClick={() => g.enter("cinematic")}>
+            {/* <button onClick={() => g.enter("cinematic")}>
               Watch fireworks again
             </button>
-            <button onClick={() => g.enter("title")}>Replay journey</button>
+            <button onClick={() => g.enter("title")}>Replay journey</button> */}
           </div>
         )}
       </article>
@@ -109,10 +109,10 @@ function Title({ start, help }: { start: () => void; help: () => void }) {
           <Play fill="currentColor" />
           Start Journey
         </button>
-        <button className="help" onClick={help}>
+        {/* <button className="help" onClick={help}>
           <Gamepad2 />
           How to play
-        </button>
+        </button> */}
       </div>
     </>
   );
