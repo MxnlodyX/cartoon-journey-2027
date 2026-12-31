@@ -39,40 +39,40 @@ export function FallingGift({
         color="#ffdf49"
         speed={reduced ? 0 : 1.3}
       />
-      <Glow size={3} color={ticket ? "#ff6ab3" : "#ffc344"} />
+      <Glow size={3} color={ticket ? "#ff4228" : "#ffc344"} />
       {ticket ? (
         <group>
           <mesh>
             <boxGeometry args={[1.22, 0.69, 0.09]} />
-            <meshBasicMaterial color="#f25793" />
+            <meshBasicMaterial color="#df112b" />
           </mesh>
           <mesh position-z={0.05}>
             <boxGeometry args={[1.14, 0.6, 0.012]} />
-            <meshBasicMaterial color="#ffd4e7" />
+            <meshBasicMaterial color="#fffaf0" />
           </mesh>
-          <Ball
-            lit={false}
-            color="#583250"
-            scale={[0.175, 0.145, 0.05]}
-            position={[-0.12, -0.065, 0.065]}
-          />
-          {[-1, 0, 1].map((i) => (
+          {[-1, 1].map((i) => (
             <Ball
               key={i}
               lit={false}
-              color="#583250"
-              scale={[0.057, 0.073, 0.03]}
-              position={[-0.12 + i * 0.142, 0.16 - 0.05 * i * i, 0.064]}
+              color="#df112b"
+              scale={[0.12, 0.175, 0.04]}
+              position={[-0.12 + i * 0.16, 0, 0.065]}
             />
           ))}
+          <Ball
+            lit={false}
+            color="#ffcb22"
+            scale={[0.09, 0.09, 0.05]}
+            position={[-0.12, 0, 0.09]}
+          />
           {[-2, -1, 0, 1, 2].map((i) => (
             <mesh key={i} position={[0.33, i * 0.132, 0.073]}>
               <boxGeometry args={[0.024, 0.084, 0.01]} />
-              <meshBasicMaterial color="#f25793" />
+              <meshBasicMaterial color="#df112b" />
             </mesh>
           ))}
           <mesh geometry={seal} position={[0.452, 0, 0.08]} scale={0.8}>
-            <meshBasicMaterial color="#ec4174" />
+            <meshBasicMaterial color="#df112b" />
           </mesh>
         </group>
       ) : (

@@ -41,30 +41,50 @@ async function drawTicket(canvas: HTMLCanvasElement) {
     ctx.textAlign = "center";
     ctx.fillText(s, x, y, maxWidth);
   };
-  box(0, 0, 940, 380, 32, "#ff94af");
-  box(10, 10, 920, 360, 24, "#fff6e9");
+  const red = "#df112b";
+  const cream = "#fffaf0";
+  const ink = "#202b4a";
+  box(0, 0, 940, 380, 32, red);
+  box(10, 10, 920, 360, 24, cream);
   ctx.save();
   ctx.beginPath();
   ctx.roundRect(10, 10, 920, 360, 24);
   ctx.clip();
-  for (let j = 0; j < 12; j++)
-    for (let i = 0; i < 11; i++)
-      if ((i + j) % 2 === 0) box(i * 32, j * 32, 32, 32, 0, "#ffe0df");
-  ctx.beginPath();
-  ctx.ellipse(354, 190, 70, 290, 0, 0, Math.PI * 2);
-  ctx.fillStyle = "#fff6e9";
-  ctx.fill();
-  box(803, 10, 127, 360, 0, "#ffe0e7");
+  // Overlapping stripes form the gingham behind the character.
+  for (let i = 0; i < 380; i += 48) {
+    if (i < 324) box(i, 0, 24, 380, 0, "#ef201b38");
+    box(0, i, 324, 24, 0, "#ef201b38");
+  }
+  for (let y = 0; y < 380; y += 30) box(309, y - 15, 30, 30, 15, cream);
+  box(815, 10, 115, 360, 0, red);
   ctx.restore();
-  ctx.drawImage(cat, 20, 22, 310, 332);
-  const top = text.note ? 53 : 80;
-  box(423, top, 252, 42, 21, "#ffdae3");
-  label(text.recipient, 549, top + 29, '500 23px "Noto Sans Thai"', "#9a365e");
-  label(text.cafe, 549, top + 122, "700 68px Fredoka", "#ba3866");
-  label(text.offer, 549, top + 198, '500 42px "Noto Sans Thai"', "#552f4a");
-  if (text.note)
-    label(text.note, 549, top + 257, '500 20px "Noto Sans Thai"', "#935473");
-  ctx.strokeStyle = "#ee94ae";
+  ctx.drawImage(cat, 12, 22, 315, 336);
+  const center = 562;
+  box(center - 132, 55, 264, 46, 23, red);
+  label(text.recipient, center, 86, '500 23px "Noto Sans Thai"', "white", 236);
+  label(text.cafe, center, 185, "700 74px Fredoka", red);
+  label(text.offer, center, 253, '500 42px "Noto Sans Thai"', ink);
+  if (text.note) {
+    label(text.note, center, 316, '500 20px "Noto Sans Thai"', ink);
+  } else {
+    // A little bow between the gold rules.
+    ctx.save();
+    ctx.translate(center, 307);
+    for (let side = 0; side < 2; side++) {
+      ctx.scale(-1, 1);
+      box(39, -1, 85, 2, 1, "#e9af42");
+      box(129, -3, 6, 6, 3, "#e9af42");
+      ctx.beginPath();
+      ctx.moveTo(3, 0);
+      ctx.bezierCurveTo(27, -26, 27, 26, 3, 0);
+      ctx.fillStyle = red;
+      ctx.fill();
+    }
+    ctx.restore();
+    box(center - 7, 300, 14, 14, 7, cream);
+    box(center - 5, 302, 10, 10, 5, red);
+  }
+  ctx.strokeStyle = red;
   ctx.lineWidth = 3;
   ctx.setLineDash([7, 7]);
   ctx.beginPath();
@@ -72,11 +92,11 @@ async function drawTicket(canvas: HTMLCanvasElement) {
   ctx.lineTo(803, 368);
   ctx.stroke();
   ctx.save();
-  ctx.translate(867, 190);
+  ctx.translate(874, 190);
   ctx.rotate(-Math.PI / 2);
-  label(text.stub, 0, -12, "700 26px Fredoka", "#a22f57", 305);
+  label(text.stub, 0, -12, "700 26px Fredoka", cream, 305);
   for (let i = 0; i < 77; i++)
-    box(-151 + i * 4, 5, i % 3 === 0 ? 3 : 1.5, 26, 0, "#8a4661");
+    box(-151 + i * 4, 5, i % 3 === 0 ? 3 : 1.5, 26, 0, cream);
   ctx.restore();
   ctx.globalCompositeOperation = "destination-out";
   for (const y of [0, 380]) {

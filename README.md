@@ -18,7 +18,7 @@ npm run dev
 - On a phone, turn the screen sideways. The game pauses in portrait and resumes when you return to landscape.
 - Drag the left joystick and tap **Jump** with your other thumb. On desktop use WASD or arrows and Space. Keep moving during jumps and aim for the pale circles on the stars.
 - Follow the arrows up the garden steps, turn left across the lava on basalt pillars, then climb the stars and jump over the striped rail. Contact with lava or the rail returns Cartoon to the last checkpoint. Lanterns mark the larger islands. Checkpoints save automatically for this playthrough. Falling gives unlimited retries. Settings offers reduced motion, a checkpoint reset and a return to the title.
-- Follow the glowing star on the hill. Watch or skip the countdown and fireworks. When control returns, collect the pink café ticket on the left and the letter on the right in either order. Walk close and tap the prompt or press E. Close each card to continue exploring.
+- Follow the glowing star on the hill. Watch or skip the countdown and fireworks. When control returns, collect the red café ticket on the left and the letter on the right in either order. Walk close and tap the prompt or press E. Close each card to continue exploring.
 - **Save PNG** downloads an illustrated ticket for a meal paid for by the sender. You can also take a screenshot. This is a personal invitation, redeemable with the sender only. The stripe pattern is decorative.
 - Audio begins after a gesture. The speaker toggles music and effects. There is no account, server storage or tracking. Reloading resets progress.
 - A WebGL 2 browser is required for 3D. A direct greeting is available if WebGL is unavailable.
