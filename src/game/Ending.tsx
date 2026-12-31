@@ -2,26 +2,30 @@ import { Sparkles } from "@react-three/drei/core/Sparkles.js";
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as T from "three";
-import { Glow, random, starGeometry } from "./art";
-import { type Game, letterPosition, hillZ } from "./physics";
+import { Glow, Ball, random, starGeometry } from "./art";
+import { type Game, giftZ, hillZ } from "./physics";
 const seal = starGeometry(0.1, 0.054, 0.012, 0.008);
 
-export function FallingLetter({
+export function FallingGift({
   game: g,
+  ticket = false,
   reduced,
 }: {
   game: Game;
+  ticket?: boolean;
   reduced: boolean;
 }) {
   const ref = useRef<T.Group>(null!);
   useFrame(() => {
     const fall = g.phase === "cinematic" ? Math.max(0, 15 - g.time) : 0;
     const obj = ref.current;
-    obj.visible = fall <= 3;
+    obj.visible = fall <= (ticket ? 2.55 : 3);
     obj.position.set(
-      letterPosition.x + (reduced ? 0 : Math.sin(fall * 4) * 0.21),
-      0.55 + fall * 1.42 + (reduced ? 0 : Math.sin(g.clock * 2) * 0.07),
-      letterPosition.z,
+      (ticket ? -2 : 2) + (reduced ? 0 : Math.sin(fall * 4) * 0.21),
+      0.55 +
+        fall * (ticket ? 1.72 : 1.42) +
+        (reduced ? 0 : Math.sin(g.clock * 2) * 0.07),
+      giftZ,
     );
     obj.rotation.x = -0.38;
     obj.rotation.z = reduced ? 0 : Math.sin(g.clock * 2) * 0.09;
@@ -35,22 +39,61 @@ export function FallingLetter({
         color="#ffdf49"
         speed={reduced ? 0 : 1.3}
       />
-      <Glow size={3} color="#ffc344" />
-      <mesh>
-        <boxGeometry args={[0.96, 0.65, 0.085]} />
-        <meshStandardMaterial color="#ffedc2" />
-      </mesh>
-      <mesh
-        position={[0, 0.17, 0.06]}
-        scale={[0.55, 0.3, 1]}
-        rotation-z={Math.PI}
-      >
-        <circleGeometry args={[1, 3, Math.PI / 2]} />
-        <meshBasicMaterial color="#ffc682" />
-      </mesh>
-      <mesh position-z={0.09} geometry={seal}>
-        <meshBasicMaterial color="#dd4d61" />
-      </mesh>
+      <Glow size={3} color={ticket ? "#ff4228" : "#ffc344"} />
+      {ticket ? (
+        <group>
+          <mesh>
+            <boxGeometry args={[1.22, 0.69, 0.09]} />
+            <meshBasicMaterial color="#df112b" />
+          </mesh>
+          <mesh position-z={0.05}>
+            <boxGeometry args={[1.14, 0.6, 0.012]} />
+            <meshBasicMaterial color="#fffaf0" />
+          </mesh>
+          {[-1, 1].map((i) => (
+            <Ball
+              key={i}
+              lit={false}
+              color="#df112b"
+              scale={[0.12, 0.175, 0.04]}
+              position={[-0.12 + i * 0.16, 0, 0.065]}
+            />
+          ))}
+          <Ball
+            lit={false}
+            color="#ffcb22"
+            scale={[0.09, 0.09, 0.05]}
+            position={[-0.12, 0, 0.09]}
+          />
+          {[-2, -1, 0, 1, 2].map((i) => (
+            <mesh key={i} position={[0.33, i * 0.132, 0.073]}>
+              <boxGeometry args={[0.024, 0.084, 0.01]} />
+              <meshBasicMaterial color="#df112b" />
+            </mesh>
+          ))}
+          <mesh geometry={seal} position={[0.452, 0, 0.08]} scale={0.8}>
+            <meshBasicMaterial color="#df112b" />
+          </mesh>
+        </group>
+      ) : (
+        <>
+          <mesh>
+            <boxGeometry args={[0.96, 0.65, 0.085]} />
+            <meshStandardMaterial color="#ffedc2" />
+          </mesh>
+          <mesh
+            position={[0, 0.17, 0.06]}
+            scale={[0.55, 0.3, 1]}
+            rotation-z={Math.PI}
+          >
+            <circleGeometry args={[1, 3, Math.PI / 2]} />
+            <meshBasicMaterial color="#ffc682" />
+          </mesh>
+          <mesh position-z={0.09} geometry={seal}>
+            <meshBasicMaterial color="#dd4d61" />
+          </mesh>
+        </>
+      )}
       {Array.from({ length: 10 }, (_, i) => (
         <mesh
           key={i}

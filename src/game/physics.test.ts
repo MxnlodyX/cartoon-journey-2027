@@ -5,7 +5,7 @@ import {
   step,
   supports,
   hurdles,
-  letterPosition,
+  giftZ,
   lava,
 } from "./physics";
 function start() {
@@ -82,7 +82,7 @@ it("crosses all islands with continuous movement, recovers checkpoints and repla
   g.keys.add("KeyD");
   g.keys.add("KeyS");
   run(g, 0.58);
-  expect(g.nearLetter).toBe(true);
+  expect(g.gift).toBe("letter");
   g.open();
   expect(g.phase).toBe("letterOpen");
   g.enter("finished");
@@ -112,26 +112,23 @@ it("resets to the checkpoint when walking into each striped rail", () => {
     expect(g.floor).toBe(g.checkpoint);
   }
 });
-it("only offers the letter on the right and pauses movement while reading", () => {
+it("requires proximity to open the cafe ticket and freezes movement inside it", () => {
   const g = start();
   g.enter("cinematic");
   g.enter("envelopeReady");
+  g.open();
+  expect(g.phase).toBe("envelopeReady");
   g.keys.add("KeyA");
   g.keys.add("KeyS");
   run(g, 0.59);
-  expect(g.z).toBeCloseTo(letterPosition.z, 1);
-  expect(g.nearLetter).toBe(false);
   g.open();
-  expect(g.phase).toBe("envelopeReady");
-  g.clear();
-  g.keys.add("KeyD");
-  run(g, 0.83);
-  g.open();
-  expect(g.phase).toBe("letterOpen");
+  expect(g.phase).toBe("ticketOpen");
+  expect(g.z).toBeCloseTo(giftZ, 1);
   const x = g.x;
-  g.keys.add("KeyA");
   run(g, 1);
   expect(g.x).toBe(x);
+  g.enter("finished");
+  expect(g.gift).toBe("ticket");
 });
 
 it("resets on the lava surface, not at the regular fall limit", () => {

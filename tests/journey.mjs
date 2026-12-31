@@ -60,7 +60,7 @@ try {
       wait(31);
       action(() => landed.push(window.current.floor));
     }
-    // Stop at the letter. Waiting on DOM paint to release
+    // Stop at the center of each gift. Waiting on DOM paint to release
     // the keys can carry Cartoon past a prompt on slow WebGL machines.
     window.walk = (ticks, codes) => {
       action(...codes.map((code) => key(code, true)));
@@ -94,19 +94,18 @@ try {
   await page.screenshot({ path: "test-results/collect.png" });
   await page.evaluate(() => window.walk(71, ["KeyD", "KeyS"]));
   await page.waitForFunction(
-    () => window.current.speed === 0 && window.current.nearLetter,
+    () => window.current.speed === 0 && window.current.gift === "letter",
   );
   await click("Open the Letter");
   await page.getByText("ดูแลตัวเองดี ๆ นะ").waitFor();
   const leaveLetter = async () => {
     await click("Close letter");
     await phase("finished");
-    await page.evaluate(() => window.walk(100, ["KeyA"]));
+    // The replay buttons appear between the two gifts.
+    await page.evaluate(() => window.walk(50, ["KeyA"]));
     await page.waitForFunction(
-      () => window.current.speed === 0 && window.current.x < -1.9,
+      () => window.current.speed === 0 && !window.current.gift,
     );
-    await page.keyboard.press("e");
-    await phase("finished");
   };
   await leaveLetter();
   await click("Watch fireworks again");
@@ -114,7 +113,25 @@ try {
   await phase("envelopeReady");
   await page.evaluate(() => window.walk(71, ["KeyD", "KeyS"]));
   await page.waitForFunction(
-    () => window.current.speed === 0 && window.current.nearLetter,
+    () => window.current.speed === 0 && window.current.gift === "letter",
+  );
+  await click("Open the Letter");
+  await click("Close letter");
+  await phase("finished");
+  await page.evaluate(() => window.walk(100, ["KeyA"]));
+  await page.waitForFunction(
+    () => window.current.speed === 0 && window.current.gift === "ticket",
+  );
+  await click("Open café ticket");
+  await phase("ticketOpen");
+  const file = page.waitForEvent("download");
+  await click("Save PNG");
+  await (await file).saveAs("test-results/coupon.png");
+  await page.screenshot({ path: "test-results/ticket.png" });
+  await click("Close ticket");
+  await page.evaluate(() => window.walk(100, ["KeyD"]));
+  await page.waitForFunction(
+    () => window.current.speed === 0 && window.current.gift === "letter",
   );
   await click("Open the Letter");
   await leaveLetter();

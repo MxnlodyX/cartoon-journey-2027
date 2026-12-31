@@ -24,7 +24,7 @@ const rock = (x: number, z: number, y: number, w: number) =>
   island(x, z, y, w, w, undefined, "basalt");
 export const hillZ = -49.3;
 export const markerZ = hillZ - 1;
-export const letterPosition = { x: 2, z: hillZ + 1 };
+export const giftZ = hillZ + 1;
 export const platforms = [
   // Climb a staircase, turn right across the canopy and drop to the lanterns.
   island(0, 0, 0, 6, 6, 0),
@@ -70,6 +70,7 @@ export type Phase =
   | "playing"
   | "cinematic"
   | "envelopeReady"
+  | "ticketOpen"
   | "letterOpen"
   | "finished";
 export const step = 1 / 120;
@@ -102,11 +103,11 @@ export class Game {
       this.phase === "finished"
     );
   }
-  get nearLetter() {
-    return (
-      this.floor === platforms.length - 1 &&
-      Math.hypot(this.x - letterPosition.x, this.z - letterPosition.z) < 1.3
-    );
+  get gift() {
+    if (this.floor !== platforms.length - 1) return null;
+    if (Math.hypot(this.x - 2, this.z - giftZ) < 1.3) return "letter";
+    if (Math.hypot(this.x + 2, this.z - giftZ) < 1.3) return "ticket";
+    return null;
   }
   clear() {
     this.keys.clear();
@@ -146,10 +147,10 @@ export class Game {
   open() {
     if (
       (this.phase === "envelopeReady" || this.phase === "finished") &&
-      this.nearLetter
+      this.gift
     ) {
       this.sound("letter");
-      this.enter("letterOpen");
+      this.enter(this.gift === "ticket" ? "ticketOpen" : "letterOpen");
     }
   }
   jump() {
@@ -163,7 +164,7 @@ export class Game {
       return;
     }
     if (!this.active) return;
-    const near = this.nearLetter;
+    const near = this.gift;
     const pressed = (a: string, b: string) =>
       Number(this.keys.has(a) || this.keys.has(b));
     const dx =
@@ -237,6 +238,6 @@ export class Game {
       Math.hypot(this.x, this.z - markerZ) < 1.25
     )
       this.enter("cinematic");
-    if (near !== this.nearLetter) this.onChange();
+    if (near !== this.gift) this.onChange();
   }
 }
