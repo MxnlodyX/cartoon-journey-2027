@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Download, X } from "lucide-react";
+import { Download, Sparkles, X } from "lucide-react";
 import { copy } from "./content";
 import kitten from "./cafe-kitten.svg";
 
-const text = copy.ticket;
+const { redeem, ...text } = copy.ticket;
 // Draw directly at export resolution so screenshots and downloads share a layout.
 async function drawTicket(canvas: HTMLCanvasElement) {
   const cat = new Image();
@@ -57,12 +57,13 @@ async function drawTicket(canvas: HTMLCanvasElement) {
   box(803, 10, 127, 360, 0, "#ffe0e7");
   ctx.restore();
   ctx.drawImage(cat, 20, 22, 310, 332);
-  box(423, 38, 252, 42, 21, "#ffdae3");
-  label(text.recipient, 549, 67, '500 23px "Noto Sans Thai"', "#9a365e");
-  label(text.cafe, 549, 145, "700 68px Fredoka", "#ba3866");
-  label(text.offer, 549, 209, '500 42px "Noto Sans Thai"', "#552f4a");
-  label(text.redeem, 549, 264, '500 25px "Noto Sans Thai"', "#803b56");
-  label(text.note, 549, 327, '500 20px "Noto Sans Thai"', "#935473");
+  const top = text.note ? 53 : 80;
+  box(423, top, 252, 42, 21, "#ffdae3");
+  label(text.recipient, 549, top + 29, '500 23px "Noto Sans Thai"', "#9a365e");
+  label(text.cafe, 549, top + 122, "700 68px Fredoka", "#ba3866");
+  label(text.offer, 549, top + 198, '500 42px "Noto Sans Thai"', "#552f4a");
+  if (text.note)
+    label(text.note, 549, top + 257, '500 20px "Noto Sans Thai"', "#935473");
   ctx.strokeStyle = "#ee94ae";
   ctx.lineWidth = 3;
   ctx.setLineDash([7, 7]);
@@ -99,6 +100,11 @@ export function Ticket({ close }: { close: () => void }) {
   }
   return (
     <div className="veil coupon" role="dialog" aria-label={text.cafe}>
+      <h2 lang="th">
+        <Sparkles aria-hidden="true" />
+        {redeem}
+        <Sparkles aria-hidden="true" />
+      </h2>
       <canvas
         ref={ref}
         width="1880"

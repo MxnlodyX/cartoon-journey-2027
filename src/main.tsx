@@ -89,7 +89,7 @@ class Boundary extends Component<{ children: ReactNode }> {
     return this.state.failed ? <Fallback /> : this.props.children;
   }
 }
-function Title({ start, help }: { start: () => void; help: () => void }) {
+function Title({ start }: { start: () => void }) {
   return (
     <>
       <header className="logo">
@@ -109,10 +109,6 @@ function Title({ start, help }: { start: () => void; help: () => void }) {
           <Play fill="currentColor" />
           Start Journey
         </button>
-        {/* <button className="help" onClick={help}>
-          <Gamepad2 />
-          How to play
-        </button> */}
       </div>
     </>
   );
@@ -359,7 +355,6 @@ function App() {
               }
               g.enter("intro");
             }}
-            help={() => modal("help")}
           />
         )}
         {p === "intro" && <Intro game={g} />}
